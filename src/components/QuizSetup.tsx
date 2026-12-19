@@ -29,12 +29,14 @@ export const QuizSetup: React.FC<QuizSetupProps> = ({
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory);
   const availableCount = totalAvailableInCategory(selectedCategory);
   
-  // Default to 200 for HSC ICT 200 MCQ, 50 for Biology / ICT MCQ, 25 for ICT DBMS MCQ, otherwise 10
+  // Default to 200 for HSC ICT 200 MCQ, 100 for Bangla 1st Paper, 50 for Biology / ICT MCQ, 25 for ICT DBMS MCQ, otherwise 10
   const isSpecial200 = initialCategory === 'HSC ICT 200 MCQ';
+  const isSpecial100 = initialCategory === 'Bangla 1st Paper';
   const isSpecial50 = initialCategory === 'Biology' || initialCategory === 'ICT MCQ';
   const isSpecial25 = initialCategory === 'ICT DBMS MCQ';
   const [questionCount, setQuestionCount] = useState<number>(() => {
     if (isSpecial200) return 200;
+    if (isSpecial100) return 100;
     if (isSpecial50) return 50;
     if (isSpecial25) return 25;
     return 10;
@@ -42,11 +44,12 @@ export const QuizSetup: React.FC<QuizSetupProps> = ({
   const [difficulty, setDifficulty] = useState<Difficulty>('Mixed');
   const [timerOption, setTimerOption] = useState<number | null>(() => {
     if (isSpecial200) return 100;
+    if (isSpecial100) return 100;
     if (isSpecial50) return 50;
     if (isSpecial25) return 25;
     return 30;
   });
-  const [customMinutes, setCustomMinutes] = useState<number>(() => (isSpecial200 ? 100 : 25));
+  const [customMinutes, setCustomMinutes] = useState<number>(() => (isSpecial200 || isSpecial100 ? 100 : 25));
   const [instantFeedback, setInstantFeedback] = useState<boolean>(false); // Default to Real Exam Mode (no premature answers)
   const [shuffleQuestions, setShuffleQuestions] = useState<boolean>(false);
 
@@ -54,6 +57,8 @@ export const QuizSetup: React.FC<QuizSetupProps> = ({
   const baseCountOptions =
     selectedCategory === 'HSC ICT 200 MCQ'
       ? [25, 50, 100, 200]
+      : selectedCategory === 'Bangla 1st Paper'
+      ? [25, 50, 100]
       : [10, 20, 25, 30, 40, 50];
   const difficultyOptions: Difficulty[] = ['Easy', 'Medium', 'Hard', 'Mixed'];
   const timerPresets =
@@ -63,6 +68,15 @@ export const QuizSetup: React.FC<QuizSetupProps> = ({
           { label: '120 Mins (2h)', value: 120 },
           { label: '50 Mins', value: 50 },
           { label: '25 Mins', value: 25 },
+          { label: 'No Timer', value: null },
+          { label: 'Custom', value: -1 },
+        ]
+      : selectedCategory === 'Bangla 1st Paper'
+      ? [
+          { label: '100 Mins (Default)', value: 100 },
+          { label: '60 Mins (1h)', value: 60 },
+          { label: '50 Mins', value: 50 },
+          { label: '30 Mins', value: 30 },
           { label: 'No Timer', value: null },
           { label: 'Custom', value: -1 },
         ]
@@ -81,6 +95,10 @@ export const QuizSetup: React.FC<QuizSetupProps> = ({
     const count = totalAvailableInCategory(catName);
     if (catName === 'HSC ICT 200 MCQ') {
       setQuestionCount(200);
+      setShuffleQuestions(false);
+      setTimerOption(100);
+    } else if (catName === 'Bangla 1st Paper') {
+      setQuestionCount(100);
       setShuffleQuestions(false);
       setTimerOption(100);
     } else if (catName === 'Biology' || catName === 'ICT MCQ') {

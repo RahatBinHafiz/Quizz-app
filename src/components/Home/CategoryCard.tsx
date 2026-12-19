@@ -28,6 +28,8 @@ export const CategoryCard: React.FC<CategoryCardProps> = ({
 }) => {
   const getIcon = () => {
     switch (category.name) {
+      case 'Bangla 1st Paper':
+        return <BookOpen className="w-5 h-5 text-[#7C5CFC]" />;
       case 'HSC ICT 200 MCQ':
         return <Award className="w-5 h-5 text-[#7C5CFC]" />;
       case 'ICT DBMS MCQ':

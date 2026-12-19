@@ -14,6 +14,7 @@ import { ResultScreen } from './components/Result/ResultScreen';
 import { ReviewScreen } from './components/Review/ReviewScreen';
 import { QuestionBankModal } from './components/QuestionBankModal';
 import { CATEGORIES } from './data/questionBank';
+import { MASI_PISI_50_QUESTIONS, ATHARO_BOCHOR_50_QUESTIONS } from './data/bangla100Questions';
 import { StorageService } from './services/storage';
 import { Question, QuizConfig, QuizResult, UserStats } from './types/quiz';
 import { Award, BookOpen, Layers } from 'lucide-react';
@@ -48,7 +49,8 @@ export default function App() {
           q.category !== 'ICT MCQ' &&
           q.category !== 'ICT' &&
           q.category !== 'ICT DBMS MCQ' &&
-          q.category !== 'HSC ICT 200 MCQ'
+          q.category !== 'HSC ICT 200 MCQ' &&
+          q.category !== 'Bangla 1st Paper'
       );
       localStorage.setItem('mcq_master_custom_questions_v1', JSON.stringify(custom));
     } catch {}
@@ -78,10 +80,11 @@ export default function App() {
   const handleSelectCategory = (categoryName: string) => {
     const count = totalAvailableInCategory(categoryName);
     const isSpecial200 = categoryName === 'HSC ICT 200 MCQ';
+    const isSpecial100 = categoryName === 'Bangla 1st Paper';
     const isSpecial50 = categoryName === 'Biology' || categoryName === 'ICT MCQ';
     const isSpecial25 = categoryName === 'ICT DBMS MCQ';
-    const qCount = isSpecial200 ? 200 : isSpecial50 ? 50 : isSpecial25 ? 25 : Math.min(20, count);
-    const tMinutes = isSpecial200 ? 100 : isSpecial50 ? 50 : isSpecial25 ? 25 : 30;
+    const qCount = isSpecial200 ? 200 : isSpecial100 ? 100 : isSpecial50 ? 50 : isSpecial25 ? 25 : Math.min(20, count);
+    const tMinutes = isSpecial200 || isSpecial100 ? 100 : isSpecial50 ? 50 : isSpecial25 ? 25 : 30;
 
     setQuizConfig((prev) => ({
       ...prev,
@@ -92,6 +95,39 @@ export default function App() {
       shuffle: false,
     }));
     setCurrentScreen('setup');
+  };
+
+  // Start a specific preloaded subset of questions (e.g., Masi-Pisi 50 or Atharo Bochor 50)
+  const handleStartDirectSet = (label: string, subset: Question[], timerMinutes: number) => {
+    const config: QuizConfig = {
+      category: label,
+      questionCount: subset.length,
+      difficulty: 'Mixed',
+      timerMinutes,
+      instantFeedback: false,
+      shuffle: false,
+    };
+    setQuizConfig(config);
+    setActiveQuizQuestions(subset);
+    StorageService.saveActiveSession({
+      questions: subset,
+      config,
+    });
+    setCurrentScreen('quiz');
+  };
+
+  // Quick start all 100 Bangla 1st Paper questions (Masi-Pisi + Atharo Bochor Boyosh)
+  const handleStartAllBangla100 = () => {
+    const list = allQuestions.filter((q) => q.category === 'Bangla 1st Paper');
+    const config: QuizConfig = {
+      category: 'Bangla 1st Paper',
+      questionCount: list.length > 0 ? list.length : 100,
+      difficulty: 'Mixed',
+      timerMinutes: 100,
+      instantFeedback: false,
+      shuffle: false,
+    };
+    handleStartQuiz(config);
   };
 
   // Quick start all 200 HSC ICT questions with 100 minutes timer
@@ -165,7 +201,11 @@ export default function App() {
     setQuizConfig(config);
 
     let eligible = [...allQuestions];
-    if (config.category !== 'All Categories' && config.category !== 'Custom Quiz') {
+    if (config.category === 'মাসি-পিসি (বাংলা ১ম পত্র)') {
+      eligible = [...MASI_PISI_50_QUESTIONS];
+    } else if (config.category === 'আঠারো বছর বয়স (বাংলা ১ম পত্র)') {
+      eligible = [...ATHARO_BOCHOR_50_QUESTIONS];
+    } else if (config.category !== 'All Categories' && config.category !== 'Custom Quiz') {
       eligible = eligible.filter((q) => q.category === config.category);
     }
 
@@ -308,6 +348,74 @@ export default function App() {
 
             {/* Featured Exams Section */}
             <div className="space-y-4">
+              {/* Featured: Bangla 1st Paper 100 MCQ (Masi-Pisi & Atharo Bochor Boyosh) */}
+              <div className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-gradient-to-r from-[#FDF1F1] via-[#FFFDF7] to-[#F0EBFF] border-2 border-[#E87575]/35 shadow-md flex flex-col gap-4 relative overflow-hidden">
+                <div className="absolute top-0 right-0 w-36 h-36 bg-[#FFF4C2]/40 rounded-full blur-2xl pointer-events-none" />
+                <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 relative z-10">
+                  <div className="flex items-start sm:items-center gap-3 sm:gap-3.5">
+                    <div className="w-11 h-11 sm:w-13 sm:h-13 rounded-xl sm:rounded-2xl bg-gradient-to-br from-[#7C5CFC] to-[#E87575] text-white flex items-center justify-center shrink-0 shadow-md shadow-[#7C5CFC]/25">
+                      <span className="text-2xl sm:text-3xl">📖</span>
+                    </div>
+                    <div>
+                      <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-1 sm:mb-0.5">
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#EBF8F2] text-[#1E4D38] border border-[#55B88A]/35 text-[10px] sm:text-[11px] font-bold">
+                          নতুন পরীক্ষা (New Exam) · ১০০টি প্রশ্ন
+                        </span>
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#FFF4C2] text-[#34245C] border border-[#FFD84D]/40 text-[10px] sm:text-[11px] font-bold font-mono-numbers flex items-center gap-1">
+                          ⏱ ১০০ মিনিট (100 Mins)
+                        </span>
+                        <span className="text-[11px] sm:text-xs font-bold text-[#7C5CFC]">
+                          বাংলা ১ম পত্র · HSC বোর্ড প্রস্তুতি
+                        </span>
+                      </div>
+                      <h3 className="text-base sm:text-xl font-extrabold text-[#34245C] leading-snug">
+                        বাংলা ১ম পত্র: মাসি-পিসি ও আঠারো বছর বয়স (১০০টি MCQ)
+                      </h3>
+                      <p className="text-xs text-[#5B5569] mt-0.5 line-clamp-2 sm:line-clamp-none">
+                        মাসি-পিসি — মানিক বন্দ্যোপাধ্যায় (৫০টি MCQ) এবং আঠারো বছর বয়স — সুকান্ত ভট্টাচার্য (৫০টি MCQ)। জ্ঞানমূলক, অনুধাবনমূলক ও বিশ্লেষণধর্মী প্রশ্নসহ উত্তর ও ব্যাখ্যা।
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-2.5 w-full md:w-auto shrink-0">
+                    <button
+                      onClick={handleStartAllBangla100}
+                      className="px-5 py-3 rounded-xl bg-[#7C5CFC] hover:bg-[#6949EB] text-white text-xs sm:text-sm font-bold shadow-md shadow-[#7C5CFC]/25 transition-all active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap touch-manipulation min-h-[44px]"
+                    >
+                      <span>Start 100 Qs Exam</span>
+                      <span aria-hidden="true">→</span>
+                    </button>
+                    <button
+                      onClick={() => handleSelectCategory('Bangla 1st Paper')}
+                      className="px-4 py-3 rounded-xl bg-white hover:bg-[#F0EBFF] text-[#34245C] border border-[#7C5CFC]/20 text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap touch-manipulation min-h-[44px]"
+                    >
+                      <span>Customize</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Quick single-chapter practice buttons */}
+                <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-[#7C5CFC]/10 relative z-10">
+                  <span className="text-[11px] font-bold text-[#817A91] mr-1">আলাদা অনুশীলন:</span>
+                  <button
+                    onClick={() =>
+                      handleStartDirectSet('মাসি-পিসি (বাংলা ১ম পত্র)', MASI_PISI_50_QUESTIONS, 50)
+                    }
+                    className="px-3.5 py-2 rounded-lg bg-white hover:bg-[#FFF4C2] text-[#34245C] border border-[#7C5CFC]/20 text-xs font-bold transition-all cursor-pointer active:scale-95"
+                  >
+                    মাসি-পিসি (৫০টি MCQ · ৫০ মি.) →
+                  </button>
+                  <button
+                    onClick={() =>
+                      handleStartDirectSet('আঠারো বছর বয়স (বাংলা ১ম পত্র)', ATHARO_BOCHOR_50_QUESTIONS, 50)
+                    }
+                    className="px-3.5 py-2 rounded-lg bg-white hover:bg-[#FFF4C2] text-[#34245C] border border-[#7C5CFC]/20 text-xs font-bold transition-all cursor-pointer active:scale-95"
+                  >
+                    আঠারো বছর বয়স (৫০টি MCQ · ৫০ মি.) →
+                  </button>
+                </div>
+              </div>
+
               {/* Featured: HSC ICT 200 MCQ Mega Board Exam */}
               <div className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-gradient-to-r from-[#FFF4C2]/60 via-[#FDF8EA] to-[#F0EBFF] border-2 border-[#7C5CFC]/40 shadow-md flex flex-col md:flex-row items-start md:items-center justify-between gap-4 relative overflow-hidden">
                 <div className="absolute top-0 right-0 w-32 h-32 bg-[#FFD84D]/20 rounded-full blur-2xl pointer-events-none" />

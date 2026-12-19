@@ -2,8 +2,15 @@ import { Question, QuizCategory } from '../types/quiz';
 import { ICT_50_QUESTIONS } from './ictQuestions';
 import { ICT_DBMS_25_QUESTIONS } from './ictDbmsQuestions';
 import { ICT_200_QUESTIONS } from './ict200Questions';
+import { BANGLA_100_QUESTIONS } from './bangla100Questions';
 
 export const CATEGORIES: QuizCategory[] = [
+  {
+    id: 'Bangla 1st Paper',
+    name: 'Bangla 1st Paper',
+    icon: 'BookOpen',
+    description: 'মাসি-পিসি (মানিক বন্দ্যোপাধ্যায় - ৫০টি) ও আঠারো বছর বয়স (সুকান্ত ভট্টাচার্য - ৫০টি) | মোট ১০০টি MCQ।',
+  },
   {
     id: 'HSC ICT 200 MCQ',
     name: 'HSC ICT 200 MCQ',
@@ -1124,4 +1131,5 @@ export const INITIAL_QUESTION_BANK: Question[] = [
   ...ICT_50_QUESTIONS,
   ...ICT_DBMS_25_QUESTIONS,
   ...ICT_200_QUESTIONS,
+  ...BANGLA_100_QUESTIONS,
 ];
